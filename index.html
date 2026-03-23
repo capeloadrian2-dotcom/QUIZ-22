@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Unidad 2 – Usuarios de la Vía</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --card: #fff;
+    --accent: #3b5bdb;
+    --accent2: #f03e3e;
+    --green: #2f9e44;
+    --red: #c92a2a;
+    --text: #1a1a2e;
+    --muted: #6c757d;
+    --radius: 20px;
+    --shadow: 0 4px 24px rgba(59,91,219,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px;
+    background-image: radial-gradient(circle at 20% 20%, rgba(59,91,219,0.07) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(240,62,62,0.06) 0%, transparent 50%);
+  }
+  .header { width: 100%; max-width: 680px; text-align: center; margin-bottom: 30px; }
+  .unit-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 14px; border-radius: 30px; margin-bottom: 12px; }
+  .header h1 { font-family: 'Syne', sans-serif; font-size: 2.2rem; color: var(--text); line-height: 1.1; }
+  .header p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+  .progress-track { flex: 1; background: #dde3f5; border-radius: 10px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #748ffc); border-radius: 10px; transition: width 0.5s ease; }
+  .progress-label { font-size: 0.82rem; font-weight: 700; color: var(--accent); min-width: 36px; text-align: right; }
+
+  .quiz-card { background: var(--card); border-radius: var(--radius); padding: 36px 32px; width: 100%; max-width: 680px; box-shadow: var(--shadow); border: 1.5px solid rgba(59,91,219,0.1); animation: slideIn 0.35s ease; }
+  @keyframes slideIn { from { opacity:0; transform:translateY(16px);} to {opacity:1;transform:translateY(0);}}
+  .q-counter { font-size: 0.78rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .q-type-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; background: rgba(59,91,219,0.08); color: var(--accent); border: 1px solid rgba(59,91,219,0.2); }
+  .q-text { font-family: 'Syne', sans-serif; font-size: 1.18rem; font-weight: 700; line-height: 1.5; margin-bottom: 26px; color: var(--text); }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 11px; }
+  .option { background: #f6f8ff; border: 2px solid #dde3f5; border-radius: 13px; padding: 14px 18px; cursor: pointer; font-size: 0.98rem; font-weight: 500; color: var(--text); transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: rgba(59,91,219,0.05); transform: translateX(5px); }
+  .option.correct { border-color: var(--green); background: rgba(47,158,68,0.08); color: var(--green); }
+  .option.wrong { border-color: var(--red); background: rgba(201,42,42,0.07); color: var(--red); }
+  .option.disabled { cursor: default; }
+  .opt-dot { width: 28px; height: 28px; border-radius: 50%; background: rgba(59,91,219,0.1); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; color: var(--accent); flex-shrink: 0; }
+
+  /* TRUE/FALSE */
+  .tf-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .tf-btn { background: #f6f8ff; border: 2px solid #dde3f5; border-radius: 18px; padding: 30px 20px; cursor: pointer; font-family: 'Syne',sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--text); transition: all 0.25s; text-align: center; }
+  .tf-btn .tf-icon { font-size: 3rem; display: block; margin-bottom: 10px; }
+  .tf-btn.true-btn:hover:not(.disabled) { border-color: var(--green); background: rgba(47,158,68,0.07); color: var(--green); }
+  .tf-btn.false-btn:hover:not(.disabled) { border-color: var(--red); background: rgba(201,42,42,0.07); color: var(--red); }
+  .tf-btn.correct { border-color: var(--green); background: rgba(47,158,68,0.1); color: var(--green); }
+  .tf-btn.wrong { border-color: var(--red); background: rgba(201,42,42,0.08); color: var(--red); }
+
+  /* SCENARIO */
+  .scenario-box { background: linear-gradient(135deg, #eef2ff, #f8f9ff); border: 1.5px solid rgba(59,91,219,0.2); border-radius: 14px; padding: 18px 20px; margin-bottom: 22px; font-size: 0.95rem; line-height: 1.6; color: #333; }
+  .scenario-box strong { color: var(--accent); }
+
+  /* MATCH/ORDER */
+  .match-area { display: flex; flex-direction: column; gap: 10px; }
+  .match-item { background: #f6f8ff; border: 2px solid #dde3f5; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; }
+  .match-item:hover:not(.disabled) { border-color: var(--accent); background: rgba(59,91,219,0.05); }
+  .match-item.correct { border-color: var(--green); background: rgba(47,158,68,0.08); color: var(--green); font-weight: 700; }
+  .match-item.wrong { border-color: var(--red); background: rgba(201,42,42,0.07); color: var(--red); }
+  .match-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+  /* FEEDBACK */
+  .feedback { margin-top: 18px; padding: 14px 18px; border-radius: 12px; font-size: 0.93rem; font-weight: 600; line-height: 1.5; display: none; }
+  .feedback.show { display: block; animation: fadeUp 0.3s; }
+  .feedback.correct { background: rgba(47,158,68,0.08); border: 1.5px solid rgba(47,158,68,0.3); color: var(--green); }
+  .feedback.wrong { background: rgba(201,42,42,0.07); border: 1.5px solid rgba(201,42,42,0.25); color: var(--red); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);} }
+
+  .btn-next { margin-top: 20px; width: 100%; padding: 15px; background: var(--accent); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 700; border: none; border-radius: 13px; cursor: pointer; letter-spacing: 0.5px; display: none; transition: all 0.2s; }
+  .btn-next:hover { background: #2f4bbd; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,91,219,0.3); }
+  .btn-next.show { display: block; }
+
+  /* RESULTS */
+  .results { text-align: center; width: 100%; max-width: 680px; }
+  .results-card { background: var(--card); border-radius: var(--radius); padding: 44px 32px; border: 1.5px solid rgba(59,91,219,0.1); box-shadow: var(--shadow); }
+  .score-ring { position: relative; width: 150px; height: 150px; margin: 0 auto 28px; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring circle { fill: none; stroke-width: 10; }
+  .ring-bg { stroke: #eef2ff; }
+  .ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .score-inner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .score-num { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .score-den { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+  .results-title { font-family: 'Syne', sans-serif; font-size: 2rem; margin-bottom: 10px; }
+  .results-msg { color: var(--muted); font-size: 1rem; margin-bottom: 28px; line-height: 1.6; }
+  .btn-restart { background: var(--accent); color: #fff; border: none; padding: 14px 36px; border-radius: 13px; font-family: 'DM Sans',sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-restart:hover { background: #2f4bbd; transform: translateY(-2px); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="unit-badge">👥 Unidad 2</div>
+  <h1>Usuarios de la Vía</h1>
+  <p>5 preguntas interactivas · Licencia Tipo E</p>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0/5</div>
+  </div>
+</div>
+
+<div class="quiz-card" id="quizCard"></div>
+<div class="results hidden" id="resultsScreen"></div>
+
+<script>
+const questions = [
+  {
+    type: 'truefalse',
+    counter: 'Pregunta 1 de 5',
+    badge: '✅ Verdadero o Falso',
+    question: 'Cuando el semáforo está en verde, el conductor siempre tiene prioridad sobre el peatón que está cruzando el paso cebra.',
+    correct: false,
+    feedback: '❌ FALSO. El peatón tiene preferencia en el paso cebra SIEMPRE. Además, las señales del agente de tránsito prevalecen sobre el semáforo. El conductor DEBE detenerse ante el peatón en el paso cebra.'
+  },
+  {
+    type: 'scenario',
+    counter: 'Pregunta 2 de 5',
+    badge: '📍 Caso práctico',
+    scenario: '🚛 Usted conduce su tracto-camión por la av. Metropolitana de Portoviejo. Son las 7:15 AM. El semáforo está en <strong>VERDE</strong>, pero un agente de tránsito levanta ambos brazos frente a usted.',
+    question: '¿Qué debe hacer el conductor en esta situación?',
+    options: [
+      'Continuar avanzando porque el semáforo está en verde',
+      'Reducir velocidad a 25 km/h y pasar con cuidado',
+      'Detenerse completamente: la señal del agente prevalece sobre el semáforo',
+      'Tocar la bocina para avisar al agente que el semáforo permite el paso'
+    ],
+    correct: 2,
+    feedback: '✅ ¡Correcto! Las señales del agente de tránsito tienen prioridad absoluta sobre semáforos y señales verticales. Levantar ambos brazos indica precaución y posible cambio de sentido.'
+  },
+  {
+    type: 'image',
+    counter: 'Pregunta 3 de 5',
+    badge: '🖼️ Identifica la señal',
+    question: '¿Qué señal corporal del agente indica que los conductores pueden circular (equivale a semáforo VERDE)?',
+    options: [
+      { emoji: '🧍‍♂️', label: 'Muestra su COSTADO al tráfico' },
+      { emoji: '🙆‍♂️', label: 'Levanta AMBOS brazos' },
+      { emoji: '✋', label: 'Muestra la parte FRONTAL de su cuerpo' },
+      { emoji: '🤙', label: 'Señala con UN DEDO hacia arriba' }
+    ],
+    correct: 0,
+    feedback: '✅ ¡Correcto! Cuando el agente muestra su COSTADO, equivale al semáforo en verde: el conductor puede circular con precaución. La parte frontal o posterior equivale al semáforo en rojo (PARE).'
+  },
+  {
+    type: 'truefalse',
+    counter: 'Pregunta 4 de 5',
+    badge: '✅ Verdadero o Falso',
+    question: 'Un conductor Tipo E puede transportar personas en la carrocería de su vehículo de carga si el viaje es menor a 50 km y las personas viajan sentadas.',
+    correct: false,
+    feedback: '❌ FALSO. Transportar personas en la carrocería de un vehículo de carga está EXPRESAMENTE PROHIBIDO y es sancionado según la LOTTTSV, sin importar la distancia ni las condiciones del viaje.'
+  },
+  {
+    type: 'multiple',
+    counter: 'Pregunta 5 de 5',
+    badge: '🔤 Opción múltiple',
+    question: '¿Cuál de las siguientes NO es una obligación adicional del conductor Tipo E respecto a otros conductores?',
+    options: [
+      'Verificar que la carga no supere el peso bruto vehicular autorizado',
+      'Cumplir tiempos máximos de conducción y mínimos de descanso',
+      'Decidir libremente el horario de circulación en zonas urbanas sin restricción',
+      'Portar carta de porte o guía de remisión para cargas comerciales'
+    ],
+    correct: 2,
+    feedback: '✅ ¡Correcto! Los conductores Tipo E deben RESPETAR las restricciones de circulación en zonas urbanas. No pueden decidir libremente el horario: existen restricciones para vehículos pesados en áreas urbanas.'
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function render() {
+  const q = questions[current];
+  document.getElementById('progressBar').style.width = `${(current / questions.length) * 100}%`;
+  document.getElementById('progressLabel').textContent = `${current}/${questions.length}`;
+  answered = false;
+  const card = document.getElementById('quizCard');
+
+  let html = `<div class="q-counter">${q.counter}</div>
+    <div class="q-type-badge">${q.badge}</div>`;
+
+  if (q.scenario) html += `<div class="scenario-box">${q.scenario}</div>`;
+
+  html += `<div class="q-text">${q.question}</div>`;
+
+  if (q.type === 'truefalse') {
+    html += `<div class="tf-options">
+      <div class="tf-btn true-btn" onclick="checkTF(true)" id="tfTrue"><span class="tf-icon">✅</span>VERDADERO</div>
+      <div class="tf-btn false-btn" onclick="checkTF(false)" id="tfFalse"><span class="tf-icon">❌</span>FALSO</div>
+    </div>`;
+  } else if (q.type === 'multiple' || q.type === 'scenario') {
+    const letters = ['A','B','C','D'];
+    html += `<div class="options">`;
+    q.options.forEach((opt, i) => {
+      html += `<div class="option" onclick="checkAnswer(${i})" id="opt${i}">
+        <div class="opt-dot">${letters[i]}</div>${opt}</div>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'image') {
+    html += `<div class="img-options" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">`;
+    q.options.forEach((opt, i) => {
+      html += `<div class="match-item" onclick="checkAnswer(${i})" id="opt${i}" style="flex-direction:column;text-align:center;padding:20px 14px;">
+        <span class="match-icon">${opt.emoji}</span>
+        <div style="font-size:0.9rem;font-weight:600;margin-top:8px;">${opt.label}</div></div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="feedback" id="feedbackBox"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">${current < questions.length - 1 ? '→ SIGUIENTE' : '🏁 VER RESULTADOS'}</button>`;
+
+  card.innerHTML = html;
+}
+
+function checkAnswer(sel) {
+  if (answered) return; answered = true;
+  const q = questions[current];
+  const ok = sel === q.correct;
+  if (ok) score++;
+  document.querySelectorAll('.option, .match-item').forEach(e => e.classList.add('disabled'));
+  document.getElementById(`opt${sel}`).classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) document.getElementById(`opt${q.correct}`).classList.add('correct');
+  showFB(ok, q.feedback);
+}
+
+function checkTF(val) {
+  if (answered) return; answered = true;
+  const q = questions[current];
+  const ok = val === q.correct;
+  if (ok) score++;
+  ['tfTrue','tfFalse'].forEach(id => document.getElementById(id).classList.add('disabled'));
+  document.getElementById(val ? 'tfTrue' : 'tfFalse').classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) document.getElementById(q.correct ? 'tfTrue' : 'tfFalse').classList.add('correct');
+  showFB(ok, q.feedback);
+}
+
+function showFB(ok, text) {
+  const fb = document.getElementById('feedbackBox');
+  fb.className = `feedback show ${ok ? 'correct' : 'wrong'}`;
+  fb.innerHTML = text;
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQ() {
+  current++;
+  if (current >= questions.length) showResults();
+  else render();
+}
+
+function showResults() {
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('progressLabel').textContent = `5/5`;
+  document.getElementById('quizCard').classList.add('hidden');
+  const pct = Math.round((score / questions.length) * 100);
+  const r = 60, circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  const msg = pct === 100 ? '🏆 ¡Excelente! Conoces a la perfección los derechos y deberes de los usuarios.' :
+              pct >= 80 ? '🎯 ¡Muy bien! Sólido conocimiento de los actores viales.' :
+              pct >= 60 ? '📚 Buen intento. Repasa las prioridades del peatón y las señales del agente.' :
+              '🔄 Revisa la Unidad 2, especialmente las señales del agente y obligaciones del conductor Tipo E.';
+  document.getElementById('resultsScreen').classList.remove('hidden');
+  document.getElementById('resultsScreen').innerHTML = `
+    <div class="results-card">
+      <div class="score-ring">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle class="ring-bg" cx="75" cy="75" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="0"/>
+          <circle class="ring-fill" cx="75" cy="75" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+        </svg>
+        <div class="score-inner"><div class="score-num">${score}/${questions.length}</div><div class="score-den">${pct}%</div></div>
+      </div>
+      <div class="results-title">Resultado Final</div>
+      <div class="results-msg">${msg}</div>
+      <button class="btn-restart" onclick="restart()">↺ Intentar de nuevo</button>
+    </div>`;
+}
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('quizCard').classList.remove('hidden');
+  document.getElementById('resultsScreen').classList.add('hidden');
+  render();
+}
+render();
+</script>
+</body>
+</html>
